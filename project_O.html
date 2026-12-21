@@ -1,0 +1,1092 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ember & Crust — Restaurant Menu</title>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      background-color: #12171F;
+      color: #F7F2E8;
+      font-family: Arial, Helvetica, sans-serif;
+      line-height: 1.5;
+    }
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+    h1, h2, h3 {
+      font-family: Impact, Arial, sans-serif;
+      letter-spacing: 0.5px;
+      font-weight: normal;
+    }
+    @keyframes slide-banner {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-100%); }
+    }
+
+    @keyframes float-up-down {
+      0% { transform: translateY(0); }
+      50% { transform: translateY(-12px); }
+      100% { transform: translateY(0); }
+    }
+
+    @keyframes spin-slow {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    @keyframes glow-pulse {
+      0% { opacity: 0.5; transform: scale(0.95); }
+      50% { opacity: 0.9; transform: scale(1.05); }
+      100% { opacity: 0.5; transform: scale(0.95); }
+    }
+
+    @keyframes fade-in-box {
+      0% { opacity: 0; transform: translateY(10px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    .offer-strip {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      background-color: #F4B438;
+      color: #12171F;
+      font-size: 13px;
+      font-weight: bold;
+      padding: 8px 0;
+      overflow: hidden;
+      white-space: nowrap;
+      z-index: 20;
+    }
+    .offer-strip span {
+      display: inline-block;
+      padding-left: 100%;
+      animation: slide-banner 24s linear infinite;
+    }
+    .navbar {
+      position: fixed;
+      top: 33px;
+      left: 0;
+      width: 100%;
+      background-color: #1A222E;
+      border-bottom: 2px solid #2A3648;
+      padding: 14px 36px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 15;
+    }
+    .brand {
+      font-family: Impact, Arial, sans-serif;
+      font-size: 26px;
+      color: #FF5E3A;
+    }
+    .brand b {
+      color: #F4B438;
+      font-weight: normal;
+    }
+    .nav-links a {
+      margin-left: 20px;
+      font-size: 14px;
+      font-weight: bold;
+      color: #DDD5C7;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover {
+      color: #F4B438;
+    }
+    .hero {
+      padding: 135px 36px 70px 36px;
+      background-color: #151C26;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-around;
+      align-items: center;
+      gap: 36px;
+      border-bottom: 1px solid #263142;
+    }
+    .hero-text {
+      max-width: 520px;
+      animation: fade-in-box 0.8s ease;
+    }
+    .tag {
+      display: inline-block;
+      background-color: #2A1D1B;
+      color: #FF8C72;
+      border: 1px solid #FF5E3A;
+      padding: 5px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: bold;
+      margin-bottom: 14px;
+      animation: float-up-down 3s ease-in-out infinite;
+    }
+    .hero-text h1 {
+      font-size: 62px;
+      line-height: 1.02;
+      margin-bottom: 16px;
+    }
+    .hero-text h1 em {
+      color: #F4B438;
+      font-style: normal;
+    }
+    .hero-text p {
+      font-size: 17px;
+      color: #C7BEB0;
+      margin-bottom: 24px;
+    }
+    .btn {
+      display: inline-block;
+      padding: 12px 24px;
+      border-radius: 25px;
+      font-size: 14px;
+      font-weight: bold;
+      margin-right: 10px;
+      margin-bottom: 10px;
+      transition: transform 0.2s, background-color 0.2s, color 0.2s;
+    }
+    .btn:hover {
+      transform: translateY(-3px);
+    }
+    .btn-orange {
+      background-color: #FF5E3A;
+      color: #FFFFFF;
+    }
+    .btn-yellow {
+      background-color: transparent;
+      color: #F4B438;
+      border: 2px solid #F4B438;
+    }
+    .btn-yellow:hover {
+      background-color: #F4B438;
+      color: #12171F;
+    }
+    .burger-box {
+      position: relative;
+      width: 280px;
+      height: 280px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .ring {
+      position: absolute;
+      width: 250px;
+      height: 250px;
+      border: 3px dashed #F4B438;
+      border-radius: 50%;
+      animation: spin-slow 16s linear infinite;
+    }
+    .glow-circle {
+      position: absolute;
+      width: 200px;
+      height: 200px;
+      background-color: #FF5E3A;
+      border-radius: 50%;
+      animation: glow-pulse 3s ease-in-out infinite;
+    }
+    .burger {
+      position: relative;
+      width: 210px;
+      z-index: 2;
+      animation: float-up-down 3s ease-in-out infinite;
+    }
+    .bun-top {
+      height: 65px;
+      background-color: #E69A38;
+      border-radius: 90px 90px 8px 8px;
+    }
+    .green-layer {
+      height: 16px;
+      background-color: #46A35E;
+      border-radius: 10px;
+      margin-top: 3px;
+    }
+    .red-layer {
+      height: 12px;
+      background-color: #E04B3E;
+      border-radius: 8px;
+      margin-top: 3px;
+    }
+    .cheese-layer {
+      height: 14px;
+      width: 220px;
+      margin-left: -5px;
+      background-color: #F7C644;
+      border-radius: 4px;
+      margin-top: 3px;
+    }
+    .patty-layer {
+      height: 28px;
+      background-color: #5A351E;
+      border-radius: 12px;
+      margin-top: 3px;
+    }
+    .bun-bottom {
+      height: 30px;
+      background-color: #C47A24;
+      border-radius: 6px 6px 26px 26px;
+      margin-top: 3px;
+    }
+    .section {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 70px 24px;
+      border-bottom: 1px solid #232D3D;
+    }
+    .section h2 {
+      font-size: 40px;
+      text-align: center;
+      margin-bottom: 6px;
+    }
+    .section h2 em {
+      color: #FF5E3A;
+      font-style: normal;
+    }
+    .sub {
+      text-align: center;
+      color: #B7AEA0;
+      font-size: 15px;
+      margin-bottom: 36px;
+    }
+    .offers {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 20px;
+    }
+    .offer-card {
+      width: 320px;
+      padding: 24px;
+      border-radius: 12px;
+      background-color: #D9482B;
+      color: #FFFFFF;
+      transition: transform 0.25s;
+    }
+    .offer-card:hover {
+      transform: translateY(-6px);
+    }
+    .offer-card.gold {
+      background-color: #F4B438;
+      color: #12171F;
+    }
+    .offer-card.green {
+      background-color: #2C8A65;
+      color: #FFFFFF;
+    }
+    .offer-card h3 {
+      font-size: 30px;
+      margin-bottom: 8px;
+    }
+    .code {
+      display: inline-block;
+      margin-top: 14px;
+      padding: 5px 12px;
+      border: 2px dashed currentColor;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: bold;
+    }
+    .menu-area input[type="radio"] {
+      display: none;
+    }
+    .filter-buttons {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+    .filter-buttons label {
+      display: inline-block;
+      padding: 10px 22px;
+      margin: 4px;
+      border: 2px solid #FF5E3A;
+      border-radius: 25px;
+      background-color: #1B2432;
+      color: #F7F2E8;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background-color 0.2s, transform 0.2s;
+    }
+    .filter-buttons label:hover {
+      transform: translateY(-2px);
+    }
+    #btn-all:checked ~ .filter-buttons label[for="btn-all"],
+    #btn-veg:checked ~ .filter-buttons label[for="btn-veg"],
+    #btn-nonveg:checked ~ .filter-buttons label[for="btn-nonveg"] {
+      background-color: #FF5E3A;
+      color: #FFFFFF;
+    }
+    #btn-veg:checked ~ .menu-list .nonveg {
+      display: none;
+    }
+    #btn-nonveg:checked ~ .menu-list .veg,
+    #btn-nonveg:checked ~ .menu-list .drinks-cat {
+      display: none;
+    }
+    .category {
+      margin-bottom: 34px;
+    }
+    .category h3 {
+      font-size: 24px;
+      color: #F4B438;
+      border-bottom: 2px solid #2A3648;
+      padding-bottom: 6px;
+      margin-bottom: 14px;
+    }
+    .bev-sub {
+      width: 100%;
+      font-size: 13px;
+      font-weight: bold;
+      color: #FF8C72;
+      margin-top: 10px;
+      margin-bottom: 4px;
+    }
+    .items-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+    .item-card {
+      width: 340px;
+      flex-grow: 1;
+      background-color: #1B2432;
+      border: 1px solid #2C394D;
+      border-radius: 10px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: flex-start;
+      transition: transform 0.2s, border-color 0.2s, background-color 0.2s;
+    }
+    .item-card:hover {
+      transform: translateY(-4px);
+      background-color: #222E40;
+      border-color: #F4B438;
+    }
+    .dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      margin-top: 4px;
+      margin-right: 10px;
+      flex-shrink: 0;
+    }
+    .veg .dot {
+      background-color: #46B868;
+    }
+    .nonveg .dot {
+      background-color: #FF5247;
+    }
+    .item-card h4 {
+      font-size: 16px;
+      color: #F7F2E8;
+    }
+    .item-card p {
+      font-size: 13px;
+      color: #B7AEA0;
+      margin-top: 2px;
+    }
+    .price {
+      margin-left: auto;
+      padding-left: 12px;
+      font-size: 16px;
+      font-weight: bold;
+      color: #F4B438;
+    }
+    .meals-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 20px;
+      margin-bottom: 34px;
+    }
+    .meal-card {
+      width: 320px;
+      background-color: #1B2432;
+      border: 2px solid #FF5E3A;
+      border-radius: 12px;
+      padding: 24px;
+      text-align: center;
+      transition: transform 0.25s, border-color 0.25s;
+    }
+    .meal-card:hover {
+      transform: translateY(-6px);
+      border-color: #F4B438;
+    }
+    .meal-card h3 {
+      font-size: 26px;
+      color: #F4B438;
+      margin-bottom: 8px;
+    }
+    .meal-card p {
+      font-size: 14px;
+      color: #D2C9BC;
+      margin-bottom: 14px;
+    }
+    .old-price {
+      text-decoration: line-through;
+      color: #8F867A;
+      font-size: 15px;
+      margin-right: 8px;
+    }
+    .new-price {
+      font-family: Impact, Arial, sans-serif;
+      font-size: 32px;
+      color: #FF5E3A;
+    }
+    .save-tag {
+      display: inline-block;
+      margin-top: 10px;
+      background-color: #1F3B2B;
+      color: #7CE09B;
+      padding: 4px 12px;
+      border-radius: 15px;
+      font-size: 12px;
+      font-weight: bold;
+    }
+    .why-meal-box {
+      background-color: #18202C;
+      border: 1px solid #2E3C52;
+      border-radius: 12px;
+      padding: 24px;
+    }
+    .why-meal-box h3 {
+      font-size: 26px;
+      color: #F4B438;
+      text-align: center;
+      margin-bottom: 8px;
+    }
+    .why-meal-box .lead {
+      text-align: center;
+      color: #C7BEB0;
+      font-size: 14px;
+      margin-bottom: 20px;
+    }
+    .compare-flex {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 20px;
+    }
+    .compare-box {
+      width: 440px;
+      flex-grow: 1;
+      background-color: #12171F;
+      border: 1px solid #2A3648;
+      border-radius: 10px;
+      padding: 18px;
+      transition: transform 0.2s;
+    }
+    .compare-box:hover {
+      transform: translateY(-3px);
+    }
+    .compare-box.best {
+      border: 2px solid #46B868;
+    }
+    .compare-box h4 {
+      font-size: 16px;
+      margin-bottom: 10px;
+      color: #F4B438;
+    }
+    .compare-box p {
+      font-size: 14px;
+      color: #D2C9BC;
+      margin-bottom: 6px;
+    }
+    .total-line {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid #2A3648;
+      font-size: 15px;
+      font-weight: bold;
+    }
+    .reviews-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 18px;
+    }
+    .review-card {
+      width: 250px;
+      flex-grow: 1;
+      background-color: #1B2432;
+      border-top: 4px solid #F4B438;
+      border-radius: 10px;
+      padding: 20px;
+      transition: transform 0.2s;
+    }
+    .review-card:hover {
+      transform: translateY(-5px);
+    }
+    .stars {
+      color: #F4B438;
+      font-size: 16px;
+      margin-bottom: 8px;
+    }
+    .review-card p {
+      font-size: 14px;
+      color: #F7F2E8;
+      margin-bottom: 10px;
+    }
+    .review-card span {
+      font-size: 13px;
+      color: #B7AEA0;
+      font-weight: bold;
+    }
+    .contact-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 24px;
+    }
+    .contact-info {
+      width: 340px;
+      background-color: #1B2432;
+      border: 1px solid #2C394D;
+      border-radius: 10px;
+      padding: 22px;
+    }
+    .contact-info p {
+      margin-bottom: 14px;
+      font-size: 14px;
+      color: #D2C9BC;
+    }
+    .contact-info b {
+      color: #F4B438;
+    }
+    .contact-form {
+      width: 420px;
+      flex-grow: 1;
+    }
+    .contact-form input,
+    .contact-form textarea {
+      width: 100%;
+      padding: 12px;
+      margin-bottom: 12px;
+      border: 1px solid #2E3C52;
+      border-radius: 8px;
+      background-color: #1B2432;
+      color: #F7F2E8;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 14px;
+    }
+    .contact-form button {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 25px;
+      background-color: #FF5E3A;
+      color: #FFFFFF;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background-color 0.2s, transform 0.2s;
+    }
+    .contact-form button:hover {
+      background-color: #E34B29;
+      transform: translateY(-2px);
+    }
+    .contact-bar {
+      background-color: #1D2736;
+      border-top: 2px solid #F4B438;
+      border-bottom: 1px solid #2A3648;
+      padding: 16px 24px;
+      text-align: center;
+    }
+    .contact-bar a,
+    .contact-bar span {
+      display: inline-block;
+      margin: 6px 14px;
+      font-size: 14px;
+      color: #F7F2E8;
+      transition: color 0.2s;
+    }
+    .contact-bar a:hover {
+      color: #F4B438;
+    }
+    .contact-bar b {
+      color: #F4B438;
+    }
+    .footer {
+      background-color: #0B0E14;
+      text-align: center;
+      padding: 20px;
+      font-size: 13px;
+      color: #8F867A;
+    }
+    @media (max-width: 650px) {
+      .navbar {
+        flex-direction: column;
+        padding: 10px 14px;
+      }
+      .nav-links a {
+        margin: 0 8px;
+        font-size: 12px;
+      }
+      .hero {
+        padding-top: 155px;
+        text-align: center;
+      }
+      .hero-text h1 {
+        font-size: 42px;
+      }
+      .section h2 {
+        font-size: 32px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="offer-strip">
+    <span>
+      25% OFF on first order with code CRUST25 &nbsp;•&nbsp;
+      Meals save up to ₹290 vs. buying items one by one &nbsp;•&nbsp;
+      Cold Coffee, Hot Coffee & Shakes served all day &nbsp;•&nbsp;
+      Free Peri Peri Fries above 549 with code FRIEZFREE
+    </span>
+  </div>
+  <div class="navbar">
+    <a class="brand" href="#top">EMBER & <b>CRUST</b></a>
+    <div class="nav-links">
+      <a href="#offers">Offers</a>
+      <a href="#menu">Menu</a>
+      <a href="#meals">Meals</a>
+      <a href="#reviews">Reviews</a>
+      <a href="#contact">Contact</a>
+    </div>
+  </div>
+  <div class="hero" id="top">
+    <div class="hero-text">
+      <span class="tag">Freshly Made Veg & Non-Veg</span>
+      <h1>BURGERS, <em>PIZZA</em>, PASTA & MORE</h1>
+      <p>
+        Enjoy burgers, pizza, pasta, sandwiches, wraps, fries, soft drinks,
+        cold & hot coffee varieties, and thick shakes.
+      </p>
+      <a class="btn btn-orange" href="#menu">See Full Menu</a>
+      <a class="btn btn-yellow" href="#meals">Meal Options</a>
+    </div>
+    <div class="burger-box">
+      <div class="ring"></div>
+      <div class="glow-circle"></div>
+      <div class="burger">
+        <div class="bun-top"></div>
+        <div class="green-layer"></div>
+        <div class="red-layer"></div>
+        <div class="cheese-layer"></div>
+        <div class="patty-layer"></div>
+        <div class="bun-bottom"></div>
+      </div>
+    </div>
+  </div>
+  <div class="section" id="offers">
+    <h2>DISCOUNT <em>OFFERS</em></h2>
+    <p class="sub">Simple deals to save on every order</p>
+    <div class="offers">
+      <div class="offer-card">
+        <h3>25% OFF</h3>
+        <p>Get 25% off on your first order across all menu items.</p>
+        <span class="code">CODE: CRUST25</span>
+      </div>
+      <div class="offer-card gold">
+        <h3>SAVE UP TO ₹ 290</h3>
+        <p>Pick a Meal Combo instead of adding items one by one.</p>
+        <span class="code">MEAL COMBOS</span>
+      </div>
+      <div class="offer-card green">
+        <h3>FREE FRIES</h3>
+        <p>Get Peri Peri Fries free on orders above ₹ 549.</p>
+        <span class="code">CODE: FRIEZFREE</span>
+      </div>
+    </div>
+  </div>
+  <div class="section menu-area" id="menu">
+    <h2>OUR <em>MENU</em></h2>
+    <p class="sub">Green dot = Veg &nbsp;|&nbsp; Red dot = Non-Veg &nbsp;|&nbsp; All prices in ₹ </p>
+    <input type="radio" name="food-filter" id="btn-all" checked>
+    <input type="radio" name="food-filter" id="btn-veg">
+    <input type="radio" name="food-filter" id="btn-nonveg">
+    <div class="filter-buttons">
+      <label for="btn-all">All</label>
+      <label for="btn-veg">Veg</label>
+      <label for="btn-nonveg">Non-Veg</label>
+    </div>
+    <div class="menu-list">
+      <div class="category">
+        <h3>BURGERS</h3>
+        <div class="items-row">
+          <div class="item-card veg">
+            <span class="dot"></span>
+            <div><h4>Aloo Tikki Burger</h4><p>Spiced potato patty and mayo</p></div>
+            <span class="price">₹ 99</span>
+          </div>
+          <div class="item-card veg">
+            <span class="dot"></span>
+            <div><h4>Double Cheese Veg Burger</h4><p>Crispy veg patty with double cheese</p></div>
+            <span class="price">₹ 139</span>
+          </div>
+          <div class="item-card veg">
+            <span class="dot"></span>
+            <div><h4>Paneer Makhani Burger</h4><p>Grilled paneer with makhani sauce</p></div>
+            <span class="price">₹ 169</span>
+          </div>
+          <div class="item-card nonveg">
+            <span class="dot"></span>
+            <div><h4>Crispy Chicken Burger</h4><p>Fried chicken patty and garlic sauce</p></div>
+            <span class="price">₹ 159</span>
+          </div>
+          <div class="item-card nonveg">
+            <span class="dot"></span>
+            <div><h4>Double Chicken Burger</h4><p>Two chicken patties and melted cheese</p></div>
+            <span class="price">₹ 219</span>
+          </div>
+          <div class="item-card nonveg">
+            <span class="dot"></span>
+            <div><h4>Peri Peri Chicken Burger</h4><p>Spicy peri chicken and cheese</p></div>
+            <span class="price">₹ 189</span>
+          </div>
+        </div>
+      </div>
+      <div class="category">
+        <h3>PIZZA</h3>
+        <div class="items-row">
+          <div class="item-card veg">
+            <span class="dot"></span>
+            <div><h4>Margherita Pizza</h4><p>Tomato sauce and mozzarella cheese</p></div>
+            <span class="price">₹ 199</span>
+          </div>
+          <div class="item-card veg">
+            <span class="dot"></span>
+            <div><h4>Paneer Tikka Pizza</h4><p>Paneer tikka, onion and capsicum</p></div>
+            <span class="price">₹ 279</span>
+          </div>
+          <div class="item-card veg">
+            <span class="dot"></span>
+            <div><h4>Farmhouse Veg Pizza</h4><p>Corn, olives, mushroom and capsicum</p></div>
+            <span class="price">₹ 259</span>
+          </div>
+          <div class="item-card nonveg">
+            <span class="dot"></span>
+            <div><h4>BBQ Chicken Pizza</h4><p>Smoky BBQ chicken and cheese</p></div>
+            <span class="price">₹ 329</span>
+          </div>
+          <div class="item-card nonveg">
+            <span class="dot"></span>
+            <div><h4>Chicken Tikka Pizza</h4><p>Spiced chicken tikka and onion</p></div>
+            <span class="price">₹ 339</span>
+          </div>
+          <div class="item-card nonveg">
+            <span class="dot"></span>
+            <div><h4>Pepperoni Pizza</h4><p>Pepperoni slices and cheese</p></div>
+            <span class="price">₹ 359</span>
+          </div>
+        </div>
+      </div>
+      <div class="category">
+        <h3>PASTA</h3>
+        <div class="items-row">
+          <div class="item-card veg">
+            <span class="dot"></span>
+            <div><h4>White Sauce Alfredo Pasta</h4><p>Creamy cheese sauce and herbs</p></div>
+            <span class="price">₹ 209</span>
+          </div>
+          <div class="item-card veg">
+            <span class="dot"></span>
+            <div><h4>Red Sauce Arrabbiata Pasta</h4><p>Tangy spicy tomato sauce</p></div>
+            <span class="price">₹ 189</span>
+          </div>
+          <div class="item-card veg">
+            <span class="dot"></span>
+            <div><h4>Pink Sauce Pasta</h4><p>Mix of white cream and red sauce</p></div>
+            <span class="price">₹ 219</span>
+          </div>
+          <div class="item-card nonveg">
+            <span class="dot"></span>
+            <div><h4>Chicken Alfredo Pasta</h4><p>Creamy white pasta with chicken</p></div>
+            <span class="price">₹ 259</span>
+          </div>
+          <div class="item-card nonveg">
+            <span class="dot"></span>
+            <div><h4>Chicken Arrabbiata Pasta</h4><p>Spicy red sauce pasta with chicken</p></div>
+            <span class="price">₹ 249</span>
+          </div>
+        </div>
+      </div>
+      <div class="category">
+        <h3>SANDWICHES</h3>
+        <div class="items-row">
+          <div class="item-card veg">
+            <span class="dot"></span>
+            <div><h4>Cheese Grilled Sandwich</h4><p>Triple cheese toasted bread</p></div>
+            <span class="price">₹ 129</span>
+          </div>
+          <div class="item-card veg">
+            <span class="dot"></span>
+            <div><h4>Chilli Cheese Toast</h4><p>Green chutney, potato and cheese</p></div>
+            <span class="price">₹ 119</span>
+          </div>
+          <div class="item-card veg">
+            <span class="dot"></span>
+            <div><h4>Paneer Tikka Sandwich</h4><p>Spiced paneer and veggie toast</p></div>
+            <span class="price">₹ 159</span>
+          </div>
+          <div class="item-card nonveg">
+            <span class="dot"></span>
+            <div><h4>Chicken Cheese Sandwich</h4><p>Shredded chicken and melted cheese</p></div>
+            <span class="price">₹ 169</span>
+          </div>
+          <div class="item-card nonveg">
+            <span class="dot"></span>
+            <div><h4>Chicken Club Sandwich</h4><p>Three-layer toast with chicken and egg</p></div>
+            <span class="price">₹ 189</span>
+          </div>
+        </div>
+      </div>
+      <div class="category">
+        <h3>WRAPS</h3>
+        <div class="items-row">
+          <div class="item-card veg">
+            <span class="dot"></span>
+            <div><h4>Falafel Wrap</h4><p>Falafel, hummus and salad</p></div>
+            <span class="price">₹ 119</span>
+          </div>
+          <div class="item-card veg">
+            <span class="dot"></span>
+            <div><h4>Paneer Tikka Wrap</h4><p>Paneer tikka and mint mayo</p></div>
+            <span class="price">₹ 139</span>
+          </div>
+          <div class="item-card nonveg">
+            <span class="dot"></span>
+            <div><h4>Chicken Tikka Wrap</h4><p>Grilled chicken tikka and onion</p></div>
+            <span class="price">₹ 159</span>
+          </div>
+          <div class="item-card nonveg">
+            <span class="dot"></span>
+            <div><h4>Crispy Chicken Wrap</h4><p>Crispy chicken and spicy sauce</p></div>
+            <span class="price">₹ 169</span>
+          </div>
+        </div>
+      </div>
+      <div class="category">
+        <h3>FRIES</h3>
+        <div class="items-row">
+          <div class="item-card veg">
+            <span class="dot"></span>
+            <div><h4>Classic Salted Fries</h4><p>Crispy golden potato fries</p></div>
+            <span class="price">₹ 79</span>
+          </div>
+          <div class="item-card veg">
+            <span class="dot"></span>
+            <div><h4>Peri Peri Fries</h4><p>Spicy peri peri seasoning</p></div>
+            <span class="price">₹ 99</span>
+          </div>
+          <div class="item-card veg">
+            <span class="dot"></span>
+            <div><h4>Cheese Jalapeno Fries</h4><p>Cheese sauce and jalapenos</p></div>
+            <span class="price">₹ 129</span>
+          </div>
+          <div class="item-card nonveg">
+            <span class="dot"></span>
+            <div><h4>Loaded Chicken Fries</h4><p>Fries with chicken bites and cheese</p></div>
+            <span class="price">₹ 159</span>
+          </div>
+        </div>
+      </div>
+        <div class="category drinks-cat">
+        <h3>BEVERAGES (SOFT DRINKS, COFFEE & SHAKES)</h3>
+        <div class="items-row">
+
+          <div class="bev-sub">Soft Drinks</div>
+          <div class="item-card veg">
+            <span class="dot"></span>
+            <div><h4>Soft Drink (300 ml)</h4><p>Cola, lemon or orange soda</p></div>
+            <span class="price">₹ 49</span>
+          </div>
+          <div class="item-card veg">
+            <span class="dot"></span>
+            <div><h4>Fresh Lime Soda</h4><p>Sweet or salted lime drink</p></div>
+            <span class="price">₹ 69</span>
+          </div>
+          <div class="item-card veg">
+            <span class="dot"></span>
+            <div><h4>Lemon Iced Tea</h4><p>Cold tea with lemon</p></div>
+            <span class="price">₹ 89</span>
+          </div>
+          <div class="bev-sub">Cold Coffee & Varieties</div>
+          <div class="item-card veg">
+            <span class="dot"></span>
+            <div><h4>Classic Cold Coffee</h4><p>Chilled blended coffee</p></div>
+            <span class="price">₹ 119</span>
+          </div>
+          <div class="item-card veg">
+            <span class="dot"></span>
+            <div><h4>Hazelnut Cold Coffee</h4><p>Cold coffee with hazelnut flavour</p></div>
+            <span class="price">₹ 139</span>
+          </div>
+          <div class="item-card veg">
+            <span class="dot"></span>
+            <div><h4>Caramel Cold Coffee</h4><p>Cold coffee with caramel sauce</p></div>
+            <span class="price">₹ 149</span>
+          </div>
+          <div class="item-card veg">
+            <span class="dot"></span>
+            <div><h4>Iced Americano</h4><p>Espresso over ice cubes</p></div>
+            <span class="price">₹ 109</span>
+          </div>
+          <div class="bev-sub">Hot Coffee & Varieties</div>
+          <div class="item-card veg">
+            <span class="dot"></span>
+            <div><h4>Hot Espresso / Americano</h4><p>Strong hot black coffee</p></div>
+            <span class="price">₹ 89</span>
+          </div>
+          <div class="item-card veg">
+            <span class="dot"></span>
+            <div><h4>Hot Cappuccino</h4><p>Hot coffee with milk foam</p></div>
+            <span class="price">₹ 119</span>
+          </div>
+          <div class="item-card veg">
+            <span class="dot"></span>
+            <div><h4>Hot Cafe Latte</h4><p>Smooth coffee with warm milk</p></div>
+            <span class="price">₹ 129</span>
+          </div>
+          <div class="item-card veg">
+            <span class="dot"></span>
+            <div><h4>Hot Mocha / Vanilla Latte</h4><p>Chocolate mocha or sweet vanilla</p></div>
+            <span class="price">₹ 149</span>
+          </div>
+          <div class="bev-sub">Shakes</div>
+          <div class="item-card veg">
+            <span class="dot"></span>
+            <div><h4>Chocolate Shake</h4><p>Thick chocolate shake</p></div>
+            <span class="price">₹ 139</span>
+          </div>
+          <div class="item-card veg">
+            <span class="dot"></span>
+            <div><h4>Oreo Shake</h4><p>Thick shake with crushed Oreo</p></div>
+            <span class="price">₹ 149</span>
+          </div>
+          <div class="item-card veg">
+            <span class="dot"></span>
+            <div><h4>KitKat & Brownie Shake</h4><p>Chocolate shake with KitKat & brownie</p></div>
+            <span class="price">₹ 159</span>
+          </div>
+          <div class="item-card veg">
+            <span class="dot"></span>
+            <div><h4>Strawberry Shake</h4><p>Sweet strawberry shake</p></div>
+            <span class="price">₹ 129</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="section" id="meals">
+    <h2>MEAL <em>OPTIONS</em></h2>
+    <p class="sub">Bundled meals cost less than adding items one by one</p>
+    <div class="meals-row">
+      <div class="meal-card">
+        <h3>SOLO MEAL</h3>
+        <p>1 Burger + 1 Peri Peri Fries + 1 Cold Coffee or Soft Drink</p>
+        <span class="old-price">₹ 347</span>
+        <span class="new-price">₹ 269</span><br>
+        <span class="save-tag">Save ₹ 78</span>
+      </div>
+      <div class="meal-card">
+        <h3>DUO MEAL</h3>
+        <p>1 Pizza + 1 Pasta + 1 Fries + 2 Drinks / Coffees</p>
+        <span class="old-price">₹ 786</span>
+        <span class="new-price">₹ 619</span><br>
+        <span class="save-tag">Save ₹ 167</span>
+      </div>
+      <div class="meal-card">
+        <h3>GROUP FEAST MEAL</h3>
+        <p>2 Burgers + 1 Pizza + 2 Wraps + 2 Fries + 4 Drinks / Shakes</p>
+        <span class="old-price">₹ 1589</span>
+        <span class="new-price">₹ 1299</span><br>
+        <span class="save-tag">Save ₹ 290</span>
+      </div>
+    </div>
+    <div class="why-meal-box">
+      <h3>WHY A MEAL IS BETTER THAN ADDING ONE BY ONE</h3>
+      <p class="lead">
+        Buying each item separately costs more. Choosing a meal gives you a combo discount and a complete set together.
+      </p>
+      <div class="compare-flex">
+        <div class="compare-box">
+          <h4>Adding One by One</h4>
+          <p>Double Chicken Burger: ₹ 219</p>
+          <p>Peri Peri Fries: ₹ 99</p>
+          <p>Classic Cold Coffee: ₹ 119</p>
+          <div class="total-line">Total if bought one by one: ₹ 437</div>
+        </div>
+        <div class="compare-box best">
+          <h4>Choosing a Meal Combo</h4>
+          <p>Burger + Fries + Cold Coffee paired together</p>
+          <p>Lower combo price with instant savings</p>
+          <p>Easy one-step order with balanced portions</p>
+          <div class="total-line">Meal Price: ₹ 339 (You save ₹ 98)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="section" id="reviews">
+    <h2>CUSTOMER <em>REVIEWS</em></h2>
+    <p class="sub">What our guests say</p>
+    <div class="reviews-row">
+      <div class="review-card">
+        <div class="stars">★★★★★</div>
+        <p>"Double Chicken Burger and Peri Peri Fries were super hot and tasty."</p>
+        <span>- Aarav</span>
+      </div>
+      <div class="review-card">
+        <div class="stars">★★★★★</div>
+        <p>"Paneer Tikka Pizza with Hazelnut Cold Coffee is a great combo."</p>
+        <span>- Nisha</span>
+      </div>
+      <div class="review-card">
+        <div class="stars">★★★★☆</div>
+        <p>"Picking the Duo Meal saved money compared to buying items one by one."</p>
+        <span>- Kabir</span>
+      </div>
+      <div class="review-card">
+        <div class="stars">★★★★★</div>
+        <p>"Both hot cappuccino and Oreo shake were thick and fresh."</p>
+        <span>- Devika</span>
+      </div>
+    </div>
+  </div>
+  <div class="section" id="contact">
+    <h2>CONTACT <em>US</em></h2>
+    <p class="sub">Send a message for orders, party packs, or queries</p>
+    <div class="contact-row">
+      <div class="contact-info">
+        <p><b>Address:</b><br>42 Roast & Grill Lane, Food Hub</p>
+        <p><b>Phone:</b><br>+91 98765 11223</p>
+        <p><b>Email:</b><br>hello@emberandcrust.example</p>
+        <p><b>Hours:</b><br>10:30 AM to 11:30 PM Daily</p>
+      </div>
+      <form class="contact-form" action="#contact" method="get">
+        <input type="text" name="name" placeholder="Your name">
+        <input type="email" name="email" placeholder="Your email">
+        <textarea name="message" rows="4" placeholder="Your message"></textarea>
+        <button type="submit">Send Message</button>
+      </form>
+    </div>
+  </div>
+  <div class="contact-bar">
+    <a href="tel:+919876511223"><b>Call:</b> +91 98765 11223</a>
+    <a href="mailto:hello@emberandcrust.example"><b>Email:</b> hello@emberandcrust.example</a>
+    <span><b>Address:</b> 42 Roast & Grill Lane</span>
+    <span><b>Open:</b> 10:30 AM - 11:30 PM</span>
+  </div>
+  <div class="footer">
+    <p>&copy; 2026 <b>Ember & Crust</b> since <b>1996</b>.</p>
+  </div>
+</body>
+</html>
